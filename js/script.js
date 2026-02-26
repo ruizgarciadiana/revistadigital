@@ -9,14 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
     hamburger.classList.remove('active');
     navLinks.classList.remove('open');
     overlay.classList.remove('active');
-    document.body.style.overflow = '';
   }
 
   function openMenu() {
     hamburger.classList.add('active');
     navLinks.classList.add('open');
     overlay.classList.add('active');
-    document.body.style.overflow = 'hidden';
   }
 
   hamburger.addEventListener('click', () => {
@@ -29,58 +27,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   overlay.addEventListener('click', closeMenu);
 
-  // Close menu when clicking a nav link
+  // ===== MAGAZINE CONTROLLER =====
+  const magazine = new MagazineController();
+
+  // Close menu when clicking a nav link (and navigate to page)
   navLinks.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', closeMenu);
-  });
-
-  // ===== ACTIVE SECTION HIGHLIGHTING (Intersection Observer) =====
-  const sections = document.querySelectorAll('.section, .hero, .toc, .sabias-que');
-  const navItems = document.querySelectorAll('.nav-links a');
-
-  const observerOptions = {
-    root: null,
-    rootMargin: '-20% 0px -60% 0px',
-    threshold: 0
-  };
-
-  const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.getAttribute('id');
-        navItems.forEach(item => {
-          item.classList.remove('active');
-          if (item.getAttribute('href') === '#' + id) {
-            item.classList.add('active');
-          }
-        });
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeMenu();
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        magazine.goToSection(href.substring(1));
       }
     });
-  }, observerOptions);
-
-  sections.forEach(section => {
-    if (section.id) {
-      sectionObserver.observe(section);
-    }
   });
-
-  // ===== SCROLL FADE-IN ANIMATIONS =====
-  const fadeElements = document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right');
-
-  const fadeObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        fadeObserver.unobserve(entry.target);
-      }
-    });
-  }, {
-    root: null,
-    rootMargin: '0px 0px -80px 0px',
-    threshold: 0.1
-  });
-
-  fadeElements.forEach(el => fadeObserver.observe(el));
 
   // ===== WORD SEARCH (Sopa de Letras) =====
   (function initWordSearch() {
@@ -114,7 +74,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let found = new Set();
     let firstCell = null;
 
-    // Render word tags
     words.forEach(w => {
       const tag = document.createElement('span');
       tag.className = 'ws-word-tag';
@@ -123,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
       wordsEl.appendChild(tag);
     });
 
-    // Render grid
     grid.forEach((row, r) => {
       row.forEach((letter, c) => {
         const cell = document.createElement('div');
@@ -148,9 +106,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function isLine(r1, c1, r2, c2) {
-      if (r1 === r2) return true; // horizontal
-      if (c1 === c2) return true; // vertical
-      if (Math.abs(r2 - r1) === Math.abs(c2 - c1)) return true; // diagonal
+      if (r1 === r2) return true;
+      if (c1 === c2) return true;
+      if (Math.abs(r2 - r1) === Math.abs(c2 - c1)) return true;
       return false;
     }
 
@@ -174,24 +132,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (cell.classList.contains('found')) return;
 
       if (!firstCell) {
-        // First selection
         clearPreview();
         firstCell = { r, c };
         cell.classList.add('selected');
       } else {
-        // Second selection
         const r1 = firstCell.r, c1 = firstCell.c;
         const r2 = r, c2 = c;
 
         if (r1 === r2 && c1 === c2) {
-          // Clicked same cell — deselect
           clearPreview();
           firstCell = null;
           return;
         }
 
         if (!isLine(r1, c1, r2, c2)) {
-          // Not a straight line — restart with this cell
           clearPreview();
           firstCell = { r, c };
           cell.classList.add('selected');
@@ -227,27 +181,6 @@ document.addEventListener('DOMContentLoaded', () => {
         firstCell = null;
       }
     }
-  })();
-
-  // ===== ANIMATED ESQUEMA (Familia) =====
-  (function initEsquemaAnim() {
-    const esquema = document.getElementById('esquema-familia');
-    if (!esquema) return;
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          esquema.classList.add('esq-visible');
-          observer.unobserve(esquema);
-        }
-      });
-    }, {
-      root: null,
-      rootMargin: '0px 0px -60px 0px',
-      threshold: 0.15
-    });
-
-    observer.observe(esquema);
   })();
 
   // ===== WORD SEARCH 2 (Sopa de Letras – Instituciones) =====
@@ -398,14 +331,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const slotValues = new Array(letters.length).fill(null);
     let selectedPieceIndex = null;
 
-    // Shuffle letters for the pieces
     const shuffled = letters.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
-    // Create slots
     letters.forEach((_, i) => {
       const slot = document.createElement('div');
       slot.className = 'puzzle-slot';
@@ -414,7 +345,6 @@ document.addEventListener('DOMContentLoaded', () => {
       slotsEl.appendChild(slot);
     });
 
-    // Create pieces
     shuffled.forEach((letter, i) => {
       const piece = document.createElement('button');
       piece.className = 'puzzle-piece';
@@ -456,7 +386,6 @@ document.addEventListener('DOMContentLoaded', () => {
       selectedPieceIndex = pieceIdx;
       piece.classList.add('selected');
 
-      // Highlight empty slots
       slotValues.forEach((val, i) => {
         if (val === null) {
           getSlot(i).classList.add('target-highlight');
@@ -467,7 +396,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function onSlotClick(slotIdx) {
       const slot = getSlot(slotIdx);
 
-      // If slot has a letter, return it to pieces
       if (slotValues[slotIdx] !== null && !slot.classList.contains('correct')) {
         const pieceIdx = slotValues[slotIdx];
         const piece = getPiece(pieceIdx);
@@ -479,7 +407,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // If a piece is selected, place it
       if (selectedPieceIndex !== null && slotValues[slotIdx] === null) {
         const pieceIdx = selectedPieceIndex;
         const piece = getPiece(pieceIdx);
@@ -503,7 +430,6 @@ document.addEventListener('DOMContentLoaded', () => {
         .join('');
 
       if (currentWord === answer) {
-        // Mark all as correct
         slotValues.forEach((_, i) => {
           const slot = getSlot(i);
           slot.classList.remove('filled');
@@ -521,15 +447,235 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })();
 
-  // ===== SMOOTH SCROLL for TOC cards =====
+  // ===== INTERCEPT ALL ANCHOR LINKS =====
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', (e) => {
-      const target = document.querySelector(anchor.getAttribute('href'));
-      if (target) {
+      const href = anchor.getAttribute('href');
+      if (href && href.startsWith('#')) {
         e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth' });
+        magazine.goToSection(href.substring(1));
       }
     });
   });
 
 });
+
+// ===== MAGAZINE CONTROLLER CLASS =====
+function MagazineController() {
+  this.pages = document.querySelectorAll('.page');
+  this.totalPages = this.pages.length;
+  this.currentPage = 0;
+  this.isTransitioning = false;
+
+  this.prevBtn = document.querySelector('.mag-arrow--prev');
+  this.nextBtn = document.querySelector('.mag-arrow--next');
+  this.currentIndicator = document.getElementById('mag-current');
+  this.totalIndicator = document.getElementById('mag-total');
+  this.navItems = document.querySelectorAll('.nav-links a');
+
+  // Build section-to-page map
+  this.sectionMap = {};
+  this.pages.forEach((page, i) => {
+    const sections = page.querySelectorAll('[id]');
+    sections.forEach(sec => {
+      this.sectionMap[sec.id] = i;
+    });
+  });
+
+  this.totalIndicator.textContent = this.totalPages;
+  this.updateControls();
+  this.activateFadeIns(0);
+
+  // Bind events
+  this.prevBtn.addEventListener('click', () => this.prev());
+  this.nextBtn.addEventListener('click', () => this.next());
+
+  // Keyboard
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
+      this.next();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      this.prev();
+    }
+  });
+
+  // Wheel with debounce — only navigate if page content is not scrollable or at scroll boundary
+  let wheelTimeout = null;
+  let wheelAccum = 0;
+  const WHEEL_THRESHOLD = 80;
+
+  document.addEventListener('wheel', (e) => {
+    const activePage = this.pages[this.currentPage];
+    const scrollable = activePage.scrollHeight > activePage.clientHeight;
+
+    if (scrollable) {
+      const atTop = activePage.scrollTop <= 1;
+      const atBottom = activePage.scrollTop + activePage.clientHeight >= activePage.scrollHeight - 1;
+
+      if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) {
+        // Let the page scroll normally
+        wheelAccum = 0;
+        return;
+      }
+    }
+
+    e.preventDefault();
+    wheelAccum += e.deltaY;
+
+    if (wheelTimeout) clearTimeout(wheelTimeout);
+    wheelTimeout = setTimeout(() => { wheelAccum = 0; }, 200);
+
+    if (Math.abs(wheelAccum) >= WHEEL_THRESHOLD) {
+      if (wheelAccum > 0) {
+        this.next();
+      } else {
+        this.prev();
+      }
+      wheelAccum = 0;
+    }
+  }, { passive: false });
+
+  // Touch swipe
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const dt = Date.now() - touchStartTime;
+
+    // Only trigger if horizontal swipe is dominant and fast enough
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 500) {
+      if (dx < 0) {
+        this.next();
+      } else {
+        this.prev();
+      }
+    }
+  }, { passive: true });
+}
+
+MagazineController.prototype.goToPage = function(n) {
+  if (n < 0 || n >= this.totalPages || n === this.currentPage || this.isTransitioning) return;
+
+  this.isTransitioning = true;
+  const direction = n > this.currentPage ? 'next' : 'prev';
+  const oldPage = this.pages[this.currentPage];
+  const newPage = this.pages[n];
+
+  // Reset any previous transition classes
+  this.pages.forEach(p => {
+    p.classList.remove('page--leaving-left', 'page--leaving-right', 'page--entering-left', 'page--entering-right');
+  });
+
+  // Position the new page off-screen on the correct side
+  if (direction === 'next') {
+    newPage.classList.add('page--entering-right');
+  } else {
+    newPage.classList.add('page--entering-left');
+  }
+
+  // Force reflow so the entering position is applied before transition
+  newPage.offsetHeight;
+
+  // Remove the entering class and make it active (triggers transition)
+  newPage.classList.remove('page--entering-right', 'page--entering-left');
+  newPage.classList.add('page--active');
+
+  // Move old page out
+  oldPage.classList.remove('page--active');
+  if (direction === 'next') {
+    oldPage.classList.add('page--leaving-left');
+  } else {
+    oldPage.classList.add('page--leaving-right');
+  }
+
+  // Scroll new page to top
+  newPage.scrollTop = 0;
+
+  this.currentPage = n;
+  this.updateControls();
+  this.activateFadeIns(n);
+  this.checkEsquemaFamilia(n);
+
+  // Wait for transition to finish
+  const onEnd = () => {
+    oldPage.classList.remove('page--leaving-left', 'page--leaving-right');
+    this.isTransitioning = false;
+    newPage.removeEventListener('transitionend', onEnd);
+  };
+
+  newPage.addEventListener('transitionend', onEnd);
+
+  // Safety timeout in case transitionend doesn't fire
+  setTimeout(() => {
+    oldPage.classList.remove('page--leaving-left', 'page--leaving-right');
+    this.isTransitioning = false;
+  }, 700);
+};
+
+MagazineController.prototype.next = function() {
+  this.goToPage(this.currentPage + 1);
+};
+
+MagazineController.prototype.prev = function() {
+  this.goToPage(this.currentPage - 1);
+};
+
+MagazineController.prototype.goToSection = function(sectionId) {
+  const pageIndex = this.sectionMap[sectionId];
+  if (pageIndex !== undefined) {
+    this.goToPage(pageIndex);
+  }
+};
+
+MagazineController.prototype.updateControls = function() {
+  this.currentIndicator.textContent = this.currentPage + 1;
+  this.prevBtn.disabled = this.currentPage === 0;
+  this.nextBtn.disabled = this.currentPage === this.totalPages - 1;
+
+  // Update nav active state
+  this.navItems.forEach(item => item.classList.remove('active'));
+
+  const activePage = this.pages[this.currentPage];
+  const sections = activePage.querySelectorAll('[id]');
+  sections.forEach(sec => {
+    this.navItems.forEach(item => {
+      if (item.getAttribute('href') === '#' + sec.id) {
+        item.classList.add('active');
+      }
+    });
+  });
+};
+
+MagazineController.prototype.activateFadeIns = function(pageIndex) {
+  // Reset animations by removing and re-adding the class
+  const page = this.pages[pageIndex];
+  const fadeEls = page.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right');
+  fadeEls.forEach(el => {
+    el.style.animation = 'none';
+    el.offsetHeight; // trigger reflow
+    el.style.animation = '';
+  });
+};
+
+MagazineController.prototype.checkEsquemaFamilia = function(pageIndex) {
+  const page = this.pages[pageIndex];
+  const esquemas = page.querySelectorAll('.esquema-animated');
+  esquemas.forEach(esquema => {
+    esquema.classList.remove('esq-visible');
+    esquema.offsetHeight;
+    setTimeout(() => {
+      esquema.classList.add('esq-visible');
+    }, 300);
+  });
+};
